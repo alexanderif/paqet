@@ -13,6 +13,7 @@ import (
 	"github.com/gopacket/gopacket/pcap"
 
 	"paqet/internal/conf"
+	"paqet/internal/prefix"
 )
 
 type decoder struct {
@@ -90,6 +91,13 @@ func (h *RecvHandle) Read(data []byte) (int, net.Addr, error) {
 	}
 
 	if addr.IP == nil || len(payload) == 0 {
+		return 0, nil, errNoPayload
+	}
+
+	// A client may start its flow with a TLS ClientHello prefix so the
+	// path classifies the flow as a recognized protocol. That packet is
+	// not KCP data; discard it here.
+	if prefix.IsClientHello(payload) {
 		return 0, nil, errNoPayload
 	}
 

@@ -8,6 +8,7 @@ import (
 type Transport struct {
 	Protocol string `yaml:"protocol"`
 	Conn     int    `yaml:"conn"`
+	Prefix   Prefix `yaml:"prefix"`
 	KCP      *KCP   `yaml:"kcp"`
 }
 
@@ -15,6 +16,7 @@ func (t *Transport) setDefaults(role string) {
 	if t.Conn == 0 {
 		t.Conn = 1
 	}
+	t.Prefix.setDefaults()
 
 	switch t.Protocol {
 	case "kcp":
@@ -35,6 +37,8 @@ func (t *Transport) validate() []error {
 	if t.Conn < 1 || t.Conn > 256 {
 		errors = append(errors, fmt.Errorf("KCP conn must be between 1-256 connections"))
 	}
+
+	errors = append(errors, t.Prefix.validate()...)
 
 	switch t.Protocol {
 	case "kcp":

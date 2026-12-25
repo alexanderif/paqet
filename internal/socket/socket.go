@@ -83,6 +83,19 @@ func (c *PacketConn) WriteTo(data []byte, addr net.Addr) (n int, err error) {
 	return len(data), nil
 }
 
+// SendPrefix writes one raw packet with the given payload from this
+// connection's own source port, using the same header construction as
+// data packets. It is used to start the flow with a recognized protocol
+// payload before any KCP data is sent.
+func (c *PacketConn) SendPrefix(payload []byte, addr *net.UDPAddr) error {
+	return c.sendHandle.Write(payload, addr)
+}
+
+// SrcPort is the local source port this connection sends from.
+func (c *PacketConn) SrcPort() int {
+	return c.cfg.Port
+}
+
 func (c *PacketConn) Close() error {
 	if c.sendHandle != nil {
 		c.sendHandle.Close()
